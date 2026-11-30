@@ -35,7 +35,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Path C:\tun -Force | Out-Null
           $bat = "C:\tun\run.bat"
-          $line = "ssh -T -p 443 -R0:localhost:3389 -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o ServerAliveInterval=20 tcp@free.pinggy.io > C:\tun\out.txt 2>&1"
+          $line = "ssh -T -v -p 443 -R0:localhost:3389 -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o ServerAliveInterval=20 -o ExitOnForwardFailure=yes tcp@free.pinggy.io > C:\tun\out.txt 2>&1"
           Set-Content -Path $bat -Value $line -Encoding ascii
           Start-Process -FilePath "cmd.exe" -ArgumentList @("/c", $bat) -WindowStyle Hidden
           $log = ""
@@ -61,7 +61,7 @@ jobs:
             $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($txt))
           } else {
             $raw = $log
-            if ($raw.Length -gt 1200) { $raw = $raw.Substring(0, 1200) }
+            if ($raw.Length -gt 3000) { $raw = $raw.Substring(0, 3000) }
             $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("DIAG:" + $raw))
           }
           $body = '{"message":"addr","content":"' + $b64 + '"}'
