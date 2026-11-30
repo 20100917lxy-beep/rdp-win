@@ -36,7 +36,7 @@ jobs:
         run: |
           if ($env:NGROK_TOKEN -ne "") {
             Write-Output "using ngrok"
-            Invoke-WebRequest -Uri "https://dl.equinox.io/ngrok/ngrok-v3/stable/ngrok-v3-stable-windows-amd64.zip" -OutFile ngrok.zip
+            Invoke-WebRequest -Uri "https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-windows-amd64.zip" -OutFile ngrok.zip
             Expand-Archive -Path ngrok.zip -DestinationPath C:\tun -Force
             C:\tun\ngrok.exe config add-authtoken $env:NGROK_TOKEN
             Start-Process -FilePath C:\tun\ngrok.exe -ArgumentList "tcp 3389 --log stdout" -RedirectStandardOutput C:\tun\out.txt -RedirectStandardError C:\tun\err.txt
