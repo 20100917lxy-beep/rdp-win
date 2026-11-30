@@ -34,6 +34,7 @@ jobs:
           NGROK_TOKEN: ${{ secrets.NGROK_TOKEN }}
           GH_PAT: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          New-Item -ItemType Directory -Path C:\tun -Force | Out-Null
           if ($env:NGROK_TOKEN -ne "") {
             Write-Output "using ngrok"
             Invoke-WebRequest -Uri "https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-windows-amd64.zip" -OutFile ngrok.zip
