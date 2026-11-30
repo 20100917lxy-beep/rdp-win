@@ -42,8 +42,8 @@ jobs:
             Start-Process -FilePath C:\tun\ngrok.exe -ArgumentList "tcp 3389 --log stdout" -RedirectStandardOutput C:\tun\out.txt -RedirectStandardError C:\tun\err.txt
           } else {
             Write-Output "using pinggy"
-            $a = "-p 443 -R0:localhost:3389 -o StrictHostKeyChecking=no -o ServerAliveInterval=20 -o ExitOnForwardFailure=yes tcp@free.pinggy.io"
-            Start-Process -FilePath "ssh" -ArgumentList $a -RedirectStandardOutput C:\tun\out.txt -RedirectStandardError C:\tun\err.txt -NoNewWindow
+            $cmd = "ssh -p 443 -R0:localhost:3389 -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o ServerAliveInterval=20 -o ExitOnForwardFailure=yes tcp@free.pinggy.io > C:\tun\out.txt 2>&1"
+            Start-Process -FilePath "cmd.exe" -ArgumentList ("/c " + $cmd) -NoNewWindow
           }
           Start-Sleep -Seconds 30
           $log = ""
@@ -72,7 +72,19 @@ jobs:
               Write-Output ("upload failed: " + $_)
             }
           } else {
-            Write-Output "no address captured"
+            Write-Output "no address captured, dumping log"
+            $raw = $log
+            if ($raw.Length -gt 1200) { $raw = $raw.Substring(0, 1200) }
+            $db64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("DIAG:" + $raw))
+            $dbody = '{"message":"diag","content":"' + $db64 + '"}'
+            $duri = "https://api.github.com/repos/" + $env:GITHUB_REPOSITORY + "/contents/addr-" + $env:GITHUB_RUN_ID + ".txt"
+            $dhdr = @{ Authorization = "Bearer " + $env:GH_PAT; "User-Agent" = "actions" }
+            try {
+              Invoke-RestMethod -Uri $duri -Method Put -Headers $dhdr -Body $dbody -ContentType "application/json"
+              Write-Output "diag uploaded"
+            } catch {
+              Write-Output ("diag upload failed: " + $_)
+            }
           }
 
       - name: 保持在线
