@@ -61,7 +61,7 @@ jobs:
             $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($txt))
           } else {
             $raw = $log
-            if ($raw.Length -gt 3000) { $raw = $raw.Substring(0, 3000) }
+            if ($raw.Length -gt 3000) { $raw = $raw.Substring($raw.Length - 3000) }
             $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("DIAG:" + $raw))
           }
           $body = '{"message":"addr","content":"' + $b64 + '"}'
