@@ -31,65 +31,42 @@ jobs:
       - name: 启动隧道
         shell: powershell
         env:
-          NGROK_TOKEN: ${{ secrets.NGROK_TOKEN }}
           GH_PAT: ${{ secrets.GITHUB_TOKEN }}
         run: |
           New-Item -ItemType Directory -Path C:\tun -Force | Out-Null
-          if ($env:NGROK_TOKEN -ne "") {
-            Write-Output "using ngrok"
-            Invoke-WebRequest -Uri "https://bin.equinox.io/c/bNyj1mQVY4c/ngrok-v3-stable-windows-amd64.zip" -OutFile ngrok.zip
-            Expand-Archive -Path ngrok.zip -DestinationPath C:\tun -Force
-            C:\tun\ngrok.exe config add-authtoken $env:NGROK_TOKEN
-            Start-Process -FilePath C:\tun\ngrok.exe -ArgumentList "tcp 3389 --log stdout" -RedirectStandardOutput C:\tun\out.txt -RedirectStandardError C:\tun\err.txt
-          } else {
-            Write-Output "using pinggy"
-            $sp = (Get-Command ssh -ErrorAction SilentlyContinue).Source
-            Write-Output ("ssh path: " + $sp)
-            $bat = "C:\tun\run.bat"
-            $line = "ssh -p 443 -R0:localhost:3389 -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o ServerAliveInterval=20 tcp@free.pinggy.io > C:\tun\out.txt 2>&1"
-            Set-Content -Path $bat -Value $line -Encoding ascii
-            Start-Process -FilePath "cmd.exe" -ArgumentList @("/c", $bat) -WindowStyle Hidden
-          }
-          Start-Sleep -Seconds 45
+          $bat = "C:\tun\run.bat"
+          $line = "ssh -p 443 -R0:localhost:3389 -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o ServerAliveInterval=20 tcp@free.pinggy.io > C:\tun\out.txt 2>&1"
+          Set-Content -Path $bat -Value $line -Encoding ascii
+          Start-Process -FilePath "cmd.exe" -ArgumentList @("/c", $bat) -WindowStyle Hidden
+          Start-Sleep -Seconds 40
+
           $log = ""
-          if (Test-Path C:\tun\out.txt) { $log = $log + (Get-Content C:\tun\out.txt -Raw) }
-          if (Test-Path C:\tun\err.txt) { $log = $log + (Get-Content C:\tun\err.txt -Raw) }
+          if (Test-Path C:\tun\out.txt) { $log = Get-Content C:\tun\out.txt -Raw }
           Write-Output $log
+
           $h = ""
           $p = ""
           $m = [regex]::Match($log, "tcp://([0-9a-zA-Z\.\-]+):(\d+)")
           if ($m.Success) { $h = $m.Groups[1].Value; $p = $m.Groups[2].Value }
-          if ($h -eq "") {
-            $m2 = [regex]::Match($log, "tcp://([0-9a-zA-Z\.\-]+pinggy[0-9a-zA-Z\.\-]*):(\d+)")
-            if ($m2.Success) { $h = $m2.Groups[1].Value; $p = $m2.Groups[2].Value }
-          }
           Write-Output ("HOST=" + $h + " PORT=" + $p)
+
+          $b64 = ""
           if ($h -ne "") {
             $txt = $h + "," + $p + ",runneradmin"
             $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($txt))
-            $body = '{"message":"addr","content":"' + $b64 + '"}'
-            $uri = "https://api.github.com/repos/" + $env:GITHUB_REPOSITORY + "/contents/addr-" + $env:GITHUB_RUN_ID + ".txt"
-            $hdr = @{ Authorization = "Bearer " + $env:GH_PAT; "User-Agent" = "actions" }
-            try {
-              Invoke-RestMethod -Uri $uri -Method Put -Headers $hdr -Body $body -ContentType "application/json"
-              Write-Output "addr uploaded"
-            } catch {
-              Write-Output ("upload failed: " + $_)
-            }
           } else {
-            Write-Output "no address captured, dumping log"
             $raw = $log
             if ($raw.Length -gt 1200) { $raw = $raw.Substring(0, 1200) }
-            $db64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("DIAG:" + $raw))
-            $dbody = '{"message":"diag","content":"' + $db64 + '"}'
-            $duri = "https://api.github.com/repos/" + $env:GITHUB_REPOSITORY + "/contents/addr-" + $env:GITHUB_RUN_ID + ".txt"
-            $dhdr = @{ Authorization = "Bearer " + $env:GH_PAT; "User-Agent" = "actions" }
-            try {
-              Invoke-RestMethod -Uri $duri -Method Put -Headers $dhdr -Body $dbody -ContentType "application/json"
-              Write-Output "diag uploaded"
-            } catch {
-              Write-Output ("diag upload failed: " + $_)
-            }
+            $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("DIAG:" + $raw))
+          }
+          $body = '{"message":"addr","content":"' + $b64 + '"}'
+          $uri = "https://api.github.com/repos/" + $env:GITHUB_REPOSITORY + "/contents/addr-" + $env:GITHUB_RUN_ID + ".txt"
+          $hdr = @{ Authorization = "Bearer " + $env:GH_PAT; "User-Agent" = "actions" }
+          try {
+            Invoke-RestMethod -Uri $uri -Method Put -Headers $hdr -Body $body -ContentType "application/json"
+            Write-Output "uploaded"
+          } catch {
+            Write-Output ("upload failed: " + $_)
           }
 
       - name: 保持在线
