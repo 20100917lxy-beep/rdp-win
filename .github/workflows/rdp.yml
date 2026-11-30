@@ -28,41 +28,30 @@ jobs:
           net user runneradmin $env:RDP_PWD
           Write-Output "RDP enabled on 3389"
 
-      - name: 启动隧道
+      - name: 连接 Tailscale
+        uses: tailscale/github-action@v3
+        with:
+          authkey: ${{ secrets.TS_AUTHKEY }}
+          args: --hostname=rdp-win
+
+      - name: 上报 Tailscale IP
         shell: powershell
         env:
           GH_PAT: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          New-Item -ItemType Directory -Path C:\tun -Force | Out-Null
-          $bat = "C:\tun\run.bat"
-          $line = "ssh -T -p 443 -R0:localhost:3389 -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o PreferredAuthentications=none -o ServerAliveInterval=20 -o ExitOnForwardFailure=yes tcp@free.pinggy.io > C:\tun\out.txt 2>&1"
-          Set-Content -Path $bat -Value $line -Encoding ascii
-          Start-Process -FilePath "cmd.exe" -ArgumentList @("/c", $bat) -WindowStyle Hidden
-          $log = ""
-          $deadline = (Get-Date).AddSeconds(100)
-          while ((Get-Date) -lt $deadline) {
+          $ts = "C:\Program Files\Tailscale\tailscale.exe"
+          $ip = ""
+          for ($i = 0; $i -lt 20; $i++) {
             Start-Sleep -Seconds 5
-            if (Test-Path C:\tun\out.txt) {
-              $log = Get-Content C:\tun\out.txt -Raw
-              if ($log -match "tcp://") { break }
-            }
+            try { $ip = (& $ts ip -4 2>$null | Out-String).Trim() } catch { $ip = "" }
+            if ($ip -ne "") { break }
           }
-          Write-Output $log
-
-          $h = ""
-          $p = ""
-          $m = [regex]::Match($log, "tcp://([0-9a-zA-Z\.\-]+):(\d+)")
-          if ($m.Success) { $h = $m.Groups[1].Value; $p = $m.Groups[2].Value }
-          Write-Output ("HOST=" + $h + " PORT=" + $p)
-
-          $b64 = ""
-          if ($h -ne "") {
-            $txt = $h + "," + $p + ",runneradmin"
+          Write-Output ("IP=" + $ip)
+          if ($ip -ne "") {
+            $txt = $ip + ",3389,runneradmin"
             $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($txt))
           } else {
-            $raw = $log
-            if ($raw.Length -gt 3000) { $raw = $raw.Substring($raw.Length - 3000) }
-            $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("DIAG:" + $raw))
+            $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("DIAG:no ip"))
           }
           $body = '{"message":"addr","content":"' + $b64 + '"}'
           $uri = "https://api.github.com/repos/" + $env:GITHUB_REPOSITORY + "/contents/addr-" + $env:GITHUB_RUN_ID + ".txt"
@@ -70,9 +59,7 @@ jobs:
           try {
             Invoke-RestMethod -Uri $uri -Method Put -Headers $hdr -Body $body -ContentType "application/json"
             Write-Output "uploaded"
-          } catch {
-            Write-Output ("upload failed: " + $_)
-          }
+          } catch { Write-Output ("upload failed: " + $_) }
 
       - name: 保持在线
         shell: powershell
