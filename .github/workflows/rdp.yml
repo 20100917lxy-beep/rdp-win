@@ -42,7 +42,7 @@ jobs:
             Start-Process -FilePath C:\tun\ngrok.exe -ArgumentList "tcp 3389 --log stdout" -RedirectStandardOutput C:\tun\out.txt -RedirectStandardError C:\tun\err.txt
           } else {
             Write-Output "using bore"
-            Invoke-WebRequest -Uri "https://github.com/ekzhang/bore/releases/latest/download/bore-x86_64-pc-windows-msvc.zip" -OutFile bore.zip
+            Invoke-WebRequest -Uri "https://github.com/ekzhang/bore/releases/download/v0.6.0/bore-v0.6.0-x86_64-pc-windows-msvc.zip" -OutFile bore.zip
             Expand-Archive -Path bore.zip -DestinationPath C:\tun -Force
             Start-Process -FilePath C:\tun\bore.exe -ArgumentList "local 3389 --to bore.pub" -RedirectStandardOutput C:\tun\out.txt -RedirectStandardError C:\tun\err.txt
           }
