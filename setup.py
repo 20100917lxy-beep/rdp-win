@@ -77,8 +77,6 @@ def main():
 
     if not token:
         die("缺少 GH_TOKEN")
-    if not ngrok_token:
-        die("缺少 NGROK_TOKEN（ngrok 后台 Dashboard → Your Authtoken）")
 
     print("[1/6] 校验 GitHub 账号 …")
     r = call("GET", "/user", token)
@@ -120,7 +118,10 @@ def main():
     print("  已推送")
 
     print("[4/6] 写入 secrets …")
-    put_secret(token, owner, repo, "NGROK_TOKEN", ngrok_token)
+    if ngrok_token:
+        put_secret(token, owner, repo, "NGROK_TOKEN", ngrok_token)
+    else:
+        print("  · 没给 NGROK_TOKEN，走 bore 免注册隧道")
     put_secret(token, owner, repo, "RDP_PASSWORD", pwd)
 
     print("[5/6] 触发 workflow …")
