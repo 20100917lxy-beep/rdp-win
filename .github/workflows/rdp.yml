@@ -43,8 +43,8 @@ jobs:
           } else {
             Write-Output "using pinggy"
             Write-Output ("ssh path: " + (Get-Command ssh -ErrorAction SilentlyContinue).Source)
-            $argl = @("-p","443","-R0:localhost:3389","-o","StrictHostKeyChecking=no","-o","UserKnownHostsFile=NUL","-o","ServerAliveInterval=20","tcp@free.pinggy.io")
-            Start-Process -FilePath "ssh" -ArgumentList $argl -RedirectStandardOutput C:\tun\out.txt -RedirectStandardError C:\tun\err.txt -PassThru -NoNewWindow | Out-Null
+            $sc = "ssh -p 443 -R0:localhost:3389 -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o ServerAliveInterval=20 tcp@free.pinggy.io *> C:\tun\out.txt"
+            Start-Process -FilePath "powershell.exe" -ArgumentList "-NoProfile","-WindowStyle","Hidden","-Command",$sc -PassThru | Out-Null
           }
           Start-Sleep -Seconds 45
           $log = ""
