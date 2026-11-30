@@ -1,0 +1,9 @@
+DIAG:t=2026-11-30T09:27:56+0000 lvl=info msg="no configuration paths supplied"
+t=2026-11-30T09:27:56+0000 lvl=info msg="using configuration at default config path" path=C:\Users\runneradmin\AppData\Local\ngrok\ngrok.yml
+t=2026-11-30T09:27:56+0000 lvl=info msg="open config file" path=C:\Users\runneradmin\AppData\Local\ngrok\ngrok.yml err=<nil>
+t=2026-11-30T09:27:56+0000 lvl=info msg="FIPS 140 mode" enabled=false
+t=2026-11-30T09:27:56+0000 lvl=info msg="starting web service" obj=web addr=127.0.0.1:4040 allow_hosts=[]
+t=2026-11-30T09:27:57+0000 lvl=info msg="client session established" obj=tunnels.session
+t=2026-11-30T09:27:57+0000 lvl=info msg="tunnel session started" obj=tunnels.session
+t=2026-11-30T09:27:57+0000 lvl=eror msg="session closing" obj=tunnels.session err="failed to start tunnel: You must add a credit or debit card before you can use TCP endpoints on a free account. We require a valid card as a way to combat abuse and keep the internet a safe place. This card will NOT be charged.\nAdd a card to your account here: https://dashboard.ngrok.com/settings#id-verification.\r\n\r\nERR_NGROK_8013\r\n"
+t=2026-11-30T09:27:57+0000 lvl=info msg="accept failed" obj=tunnels.session obj=cses
