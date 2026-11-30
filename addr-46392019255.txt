@@ -1,0 +1,6 @@
+DIAG:t=2026-11-30T09:36:09+0000 lvl=info msg="no configuration paths supplied"
+t=2026-11-30T09:36:09+0000 lvl=info msg="ignoring default config path" path=C:\Users\runneradmin\AppData\Local\ngrok\ngrok.yml err="GetFileAttributesEx C:\\Users\\runneradmin\\AppData\\Local\\ngrok\\ngrok.yml: The system cannot find the path specified."
+t=2026-11-30T09:36:09+0000 lvl=info msg="FIPS 140 mode" enabled=false
+t=2026-11-30T09:36:09+0000 lvl=info msg="starting web service" obj=web addr=127.0.0.1:4040 allow_hosts=[]
+t=2026-11-30T09:36:09+0000 lvl=eror msg="failed to reconnect session" obj=tunnels.session err="authentication failed: This ngrok session is not authenticated. ngrok requires an account and a valid credential to start a session.\n\nSign up for an account: https://dashboard.ngrok.com/signup\nGet your credential: https://dashboard.ngrok.com/get-started/your-authtoken\r\n\r\nERR_NGROK_4018\r\n"
+t=2026-11-30T09:36:09+0000 lvl=eror msg="session closing" obj=tunnels.session err="authentication failed: This ngrok session is not authenticated. ngrok requires an account and a valid credential to start a session.\n\nSign up for an account: https://dashboard.ngrok.com/signup\nGet your credential: ht
