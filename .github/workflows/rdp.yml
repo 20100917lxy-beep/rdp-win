@@ -12,6 +12,8 @@ jobs:
   rdp:
     runs-on: windows-latest
     timeout-minutes: 355
+    permissions:
+      contents: write
 
     steps:
       - name: 开启远程桌面
@@ -30,6 +32,7 @@ jobs:
         shell: powershell
         env:
           NGROK_TOKEN: ${{ secrets.NGROK_TOKEN }}
+          GH_PAT: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $ok = $false
           if ($env:NGROK_TOKEN) {
@@ -64,6 +67,14 @@ jobs:
             Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value "- 用户：``runneradmin``"
             Write-Output "RESULT_HOST=$h"
             Write-Output "RESULT_PORT=$p"
+            try {
+              $txt = "$h|$p|runneradmin"
+              $b64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($txt))
+              $body = @{ message = "addr"; content = $b64 } | ConvertTo-Json -Compress
+              $uri = "https://api.github.com/repos/$env:GITHUB_REPOSITORY/contents/addr-$env:GITHUB_RUN_ID.txt"
+              Invoke-RestMethod -Uri $uri -Method Put -Headers @{ Authorization = "Bearer $($env:GH_PAT)"; "User-Agent" = "actions" } -Body $body -ContentType "application/json"
+              Write-Output "地址已写入仓库 addr-$env:GITHUB_RUN_ID.txt"
+            } catch { Write-Output "上报失败: $_" }
           } else {
             Write-Output "没抓到地址，见上方原始日志"
           }
