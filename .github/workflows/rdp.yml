@@ -42,9 +42,12 @@ jobs:
             Start-Process -FilePath C:\tun\ngrok.exe -ArgumentList "tcp 3389 --log stdout" -RedirectStandardOutput C:\tun\out.txt -RedirectStandardError C:\tun\err.txt
           } else {
             Write-Output "using pinggy"
-            Write-Output ("ssh path: " + (Get-Command ssh -ErrorAction SilentlyContinue).Source)
-            $sc = "ssh -p 443 -R0:localhost:3389 -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o ServerAliveInterval=20 tcp@free.pinggy.io *> C:\tun\out.txt"
-            Start-Process -FilePath "powershell.exe" -ArgumentList "-NoProfile","-WindowStyle","Hidden","-Command",$sc -PassThru | Out-Null
+            $sp = (Get-Command ssh -ErrorAction SilentlyContinue).Source
+            Write-Output ("ssh path: " + $sp)
+            $bat = "C:\tun\run.bat"
+            $line = "ssh -p 443 -R0:localhost:3389 -o StrictHostKeyChecking=no -o UserKnownHostsFile=NUL -o ServerAliveInterval=20 tcp@free.pinggy.io > C:\tun\out.txt 2>&1"
+            Set-Content -Path $bat -Value $line -Encoding ascii
+            Start-Process -FilePath "cmd.exe" -ArgumentList @("/c", $bat) -WindowStyle Hidden
           }
           Start-Sleep -Seconds 45
           $log = ""
